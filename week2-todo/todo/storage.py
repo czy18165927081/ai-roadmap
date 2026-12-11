@@ -5,11 +5,9 @@ from typing import List
 
 from .models import Task
 
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "tasks.json"
-
 
 def load_tasks() -> List[Task]:
-    path = DATA_FILE
+    path = Path("data/tasks.json")
     try:
         with open(path, "r", encoding="utf-8") as f:
             raw_tasks = json.load(f)
@@ -32,4 +30,20 @@ def load_tasks() -> List[Task]:
 
 
 def save_tasks(tasks: List[Task]) -> None:
-    pass
+    # 确保 data 目录存在；exist_ok=True 表示已存在时不报错
+    Path("data").mkdir(exist_ok=True)
+
+    # Task 是 dataclass，json 不能直接序列化 datetime
+    # 所以手动转成 dict，并把 created_at 转成 ISO 字符串
+    data = [
+        {
+            "id": task.id,
+            "title": task.title,
+            "done": task.done,
+            "created_at": task.created_at.isoformat(),
+        }
+        for task in tasks
+    ]
+
+    with open("data/tasks.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
