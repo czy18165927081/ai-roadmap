@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import List
 
+from .logger import logger
 from .models import Task
 
 
@@ -12,8 +13,10 @@ def load_tasks() -> List[Task]:
         with open(path, "r", encoding="utf-8") as f:
             raw_tasks = json.load(f)
     except FileNotFoundError:
+        logger.debug("tasks.json 不存在，返回空列表")
         return []
     except json.JSONDecodeError:
+        logger.debug("tasks.json 解析失败，返回空列表")
         return []
 
     tasks = []
@@ -26,15 +29,14 @@ def load_tasks() -> List[Task]:
                 created_at=datetime.fromisoformat(item["created_at"]),
             )
         )
+
+    logger.debug(f"load_tasks 读取到 {len(tasks)} 条任务")
     return tasks
 
 
 def save_tasks(tasks: List[Task]) -> None:
-    # 确保 data 目录存在；exist_ok=True 表示已存在时不报错
     Path("data").mkdir(exist_ok=True)
 
-    # Task 是 dataclass，json 不能直接序列化 datetime
-    # 所以手动转成 dict，并把 created_at 转成 ISO 字符串
     data = [
         {
             "id": task.id,
@@ -47,3 +49,5 @@ def save_tasks(tasks: List[Task]) -> None:
 
     with open("data/tasks.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
+    logger.debug(f"save_tasks 写入了 {len(tasks)} 条任务")
