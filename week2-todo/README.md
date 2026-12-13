@@ -19,12 +19,14 @@
   - 两类错误都会被统一捕获并输出友好提示，不会出现 Traceback
 - **类型注解**：`todo/` 下所有公开函数都有参数与返回值类型注解
 - **高阶语法实践**：`@timer` 装饰器把函数耗时写入 DEBUG 日志；自定义 `FileLogContext` 把每次命令的 `SUCCESS` / `FAILED` 追加到 `logs/operations.log`；生成器 `iter_tasks()` 惰性遍历任务；`re.sub` 归一化标题中的连续空白
+- **HTTP 客户端示例**：`todo/http_client.py` 提供 `fetch_json_sync()` 与 `fetch_json_async()`；`httpx_demo.py` 用 `MockTransport` 离线演示同步 / 异步请求
 
 ## 目录结构
 
 ```text
 week2-todo/
 ├── main.py               # 命令行入口与业务逻辑
+├── httpx_demo.py         # httpx 同步/异步离线演示
 ├── README.md             # 本文档
 ├── pyproject.toml        # uv 项目元数据与依赖声明
 ├── uv.lock               # uv 跨平台精确锁定文件
@@ -38,6 +40,7 @@ week2-todo/
     ├── __init__.py
     ├── advanced.py       # 装饰器 / 上下文管理器 / 生成器 / 正则
     ├── errors.py         # 自定义异常
+    ├── http_client.py    # httpx 同步/异步请求封装
     ├── logger.py         # 日志配置
     ├── models.py         # Task 数据模型
     └── storage.py        # 读写 tasks.json
@@ -46,7 +49,7 @@ week2-todo/
 ## 环境要求
 
 - Python 3.10 或更高版本（依赖锁定中的 `idna==3.21` 要求 ≥3.10）
-- 项目业务代码只用 Python 标准库；`requests` 等依赖是 W2 环境练习留下的快照
+- 项目业务代码只用 Python 标准库；HTTP 示例使用 `httpx`（补遗 Day3 用其替代 W2 的 `requests`）
 - 两种方式任选其一：传统 `venv + pip`，或更快的 `uv`
 
 ## 安装与运行
@@ -111,6 +114,7 @@ uv run python main.py -h
 | `done <id>` | 将指定 id 的任务标记为完成 | `python main.py done 1` |
 | `delete <id>` | 删除指定 id 的任务 | `python main.py delete 1` |
 | `-h` | 查看帮助 | `python main.py -h` |
+| `httpx_demo.py` | 运行 httpx 同步 / 异步离线示例 | `python httpx_demo.py` |
 
 ## 使用示例
 
@@ -193,6 +197,32 @@ python main.py delete 2
 ```
 
 如果想确认 DEBUG 日志是否写入，可以执行任意命令后打开 `logs/app.log` 查看；操作记录则写入 `logs/operations.log`。
+
+## HTTP 客户端示例（补遗 Day3）
+
+W2 只在环境里安装过 `requests`，业务代码没有真实调用。补遗 Day3 用 `httpx` 替代，并提供同步和异步两种写法：
+
+- `todo/http_client.py`
+  - `fetch_json_sync(url, transport=None)`：用 `httpx.Client` 发 GET，自动 `raise_for_status()` 后返回 JSON
+  - `fetch_json_async(url, transport=None)`：用 `httpx.AsyncClient` + `await` 实现同样逻辑
+- `httpx_demo.py`：用 `httpx.MockTransport` 拦截请求，离线验证两种写法
+
+运行：
+
+```powershell
+python httpx_demo.py
+# 或在 uv 环境中
+uv run python httpx_demo.py
+```
+
+输出示例：
+
+```text
+同步结果： {'method': 'GET', 'url': 'https://example.com/api/todo', 'source': 'httpx-mock'}
+异步结果： {'method': 'GET', 'url': 'https://example.com/api/todo', 'source': 'httpx-mock'}
+```
+
+真实请求只需去掉 `transport` 参数；后面接大模型 API 时会直接复用这里的异步客户端。
 
 ## 注意事项
 
