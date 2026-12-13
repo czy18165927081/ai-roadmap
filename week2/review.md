@@ -26,9 +26,9 @@
 | `logs/app.log` 有 DEBUG 日志 | 已完成 | `load_tasks` / `save_tasks` 都有 debug 输出 |
 | 所有公开函数有类型注解 | 已完成 | `main.py` 与 `todo/*.py` |
 | README 含运行步骤与功能说明 | 已完成 | 已改名为 `README.md` |
-| 陌生人复现测试 | 待执行 | 按 README clone → venv → pip install → run |
+| 陌生人复现测试 | 已完成 | 2026-12-13 在 `D:\ai-roadmap-reproduce-test` 按 README clone → venv → pip install → run 通过 |
 | 本周 commit ≥ 15 | 待确认 | 用 `git log` 确认 |
-| 仓库有 `v0.1` 标签 | 待执行 | 收尾后打标签并 push |
+| 仓库有 `v0.1` 标签 | 已完成 | 已打 `v0.1` 并 push 到 GitHub |
 
 ## 踩坑记录
 
