@@ -1,0 +1,19 @@
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.5 LTS
+Release:	24.04
+Codename:	noble
+Linux czy-VirtualBox 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+/home/czy
+czy
+               总计        已用        空闲        共享   缓冲/缓存        可用
+内存：         3.8Gi       1.1Gi       1.5Gi        33Mi       1.5Gi       2.7Gi
+交换：         3.8Gi          0B       3.8Gi
+文件系统        大小  已用  可用 已用% 挂载点
+tmpfs           392M  1.7M  390M    1% /run
+/dev/sda2        59G   12G   45G   21% /
+tmpfs           2.0G     0  2.0G    0% /dev/shm
+tmpfs           5.0M  8.0K  5.0M    1% /run/lock
+ai-roadmap      652G  118G  535G   18% /media/sf_ai-roadmap?
+tmpfs           392M  120K  392M    1% /run/user/1000
+/dev/sr0         51M   51M     0  100% /media/czy/VBox_GAs_7.2.22
+ai-roadmap      652G  118G  535G   18% /media/sf_ai-roadmap
