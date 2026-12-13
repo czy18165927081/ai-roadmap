@@ -26,7 +26,9 @@
 week2-todo/
 ├── main.py               # 命令行入口与业务逻辑
 ├── README.md             # 本文档
-├── requirements.txt      # 当前环境的依赖快照
+├── pyproject.toml        # uv 项目元数据与依赖声明
+├── uv.lock               # uv 跨平台精确锁定文件
+├── requirements.txt      # venv + pip 方式的依赖快照
 ├── data/
 │   └── tasks.json        # 任务数据文件
 ├── logs/
@@ -43,20 +45,21 @@ week2-todo/
 
 ## 环境要求
 
-- Python 3.8 或更高版本
-- 项目本身只使用 Python 标准库；`requirements.txt` 是当前虚拟环境的依赖快照
+- Python 3.10 或更高版本（依赖锁定中的 `idna==3.21` 要求 ≥3.10）
+- 项目业务代码只用 Python 标准库；`requests` 等依赖是 W2 环境练习留下的快照
+- 两种方式任选其一：传统 `venv + pip`，或更快的 `uv`
 
 ## 安装与运行
 
 请**始终在项目根目录 `week2-todo/` 下运行命令**，因为数据和日志使用相对路径。
 
-### 1. 进入项目目录
+### 0. 进入项目目录
 
 ```bash
 cd D:\ai-roadmap\week2-todo
 ```
 
-### 2. 创建并激活虚拟环境（首次）
+### 方式 A：venv + pip（W2 原始方式）
 
 Windows PowerShell：
 
@@ -64,19 +67,40 @@ Windows PowerShell：
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\.venv\Scripts\Activate.ps1
-```
-
-### 3. 安装依赖
-
-```bash
 pip install -r requirements.txt
-```
-
-### 4. 查看帮助
-
-```bash
 python main.py -h
 ```
+
+### 方式 B：uv（补遗 Day2 新增，推荐）
+
+```powershell
+uv venv .venv-uv
+$env:UV_PROJECT_ENVIRONMENT = ".venv-uv"
+uv add -r requirements.txt
+uv run python main.py -h
+```
+
+说明：
+
+- `uv venv .venv-uv` 创建独立环境，和原有 `.venv` 并存，方便对比。
+- `uv add -r requirements.txt` 会把依赖写入 `pyproject.toml`、生成跨平台的 `uv.lock`，并安装到 `.venv-uv`。
+- 之后每次新开终端，先设置 `$env:UV_PROJECT_ENVIRONMENT = ".venv-uv"`，再用 `uv run python main.py list` 运行；或直接 `.\.venv-uv\Scripts\Activate.ps1` 后运行 `python main.py list`。
+- 拉下仓库后想按锁文件还原环境：`uv sync`。
+
+### 两种方式对比
+
+| 维度 | venv + pip | uv |
+| --- | --- | --- |
+| 建环境 | `python -m venv .venv` | `uv venv .venv-uv` |
+| 装依赖 | `pip install -r requirements.txt` | `uv add -r requirements.txt` |
+| 依赖声明 | `requirements.txt`（当前平台快照） | `pyproject.toml`（宽泛要求）+ `uv.lock`（跨平台精确锁定） |
+| 复现命令 | `pip install -r requirements.txt` | `uv sync` |
+| 运行 | 激活环境后 `python main.py` | `uv run python main.py` |
+| 速度 | pip 解析较慢 | Rust 实现，通常快 10–100 倍 |
+| 环境目录 | `.venv/` | `.venv-uv/`（本项目为对比而保留） |
+| 是否提交 | `requirements.txt` 提交，`.venv/` 忽略 | `pyproject.toml` + `uv.lock` 提交，`.venv-uv/` 忽略 |
+
+> 项目里不要再对 uv 环境用 `pip install`；加依赖统一用 `uv add`，否则下次 `uv sync` 会把手工安装的包清掉。
 
 ## 命令用法
 
@@ -173,5 +197,5 @@ python main.py delete 2
 ## 注意事项
 
 - 必须在 `week2-todo/` 目录下运行 `python main.py`，否则相对路径 `data/tasks.json` 和 `logs/app.log` 会指向错误位置。
-- `.venv/` 已在 `.gitignore` 中忽略，不会被提交。
+- `.venv/` 与 `.venv-uv/` 都已在 `.gitignore` 中忽略，不会被提交。
 - `data/` 会随代码一起提交；`logs/app.log` 和 `logs/operations.log` 已被根目录 `.gitignore` 中的 `*.log` 忽略，不会提交。

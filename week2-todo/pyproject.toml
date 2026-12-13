@@ -1,0 +1,15 @@
+[project]
+name = "week2-todo"
+version = "0.2.0"
+description = "命令行待办工具"
+requires-python = ">=3.10"
+dependencies = [
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "idna==3.21",
+    "requests==2.34.2",
+    "urllib3==2.8.0",
+]
+
+[tool.uv]
+managed = true
