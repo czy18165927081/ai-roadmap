@@ -24,7 +24,7 @@
 ```text
 week2-todo/
 ├── main.py               # 命令行入口与业务逻辑
-├── readme.md             # 本文档
+├── README.md             # 本文档
 ├── requirements.txt      # 当前环境的依赖快照
 ├── data/
 │   └── tasks.json        # 任务数据文件
@@ -164,4 +164,4 @@ python main.py delete 2
 
 - 必须在 `week2-todo/` 目录下运行 `python main.py`，否则相对路径 `data/tasks.json` 和 `logs/app.log` 会指向错误位置。
 - `.venv/` 已在 `.gitignore` 中忽略，不会被提交。
-- `data/` 和 `logs/` 是演示数据与运行日志，会随代码一起提交。
+- `data/` 会随代码一起提交；`logs/app.log` 已被根目录 `.gitignore` 中的 `*.log` 忽略，不会提交。
