@@ -27,7 +27,7 @@
 | 所有公开函数有类型注解 | 已完成 | `main.py` 与 `todo/*.py` |
 | README 含运行步骤与功能说明 | 已完成 | 已改名为 `README.md` |
 | 陌生人复现测试 | 已完成 | 2026-12-13 在 `D:\ai-roadmap-reproduce-test` 按 README clone → venv → pip install → run 通过 |
-| 本周 commit ≥ 15 | 待确认 | 用 `git log` 确认 |
+| 本周 commit ≥ 15 | 已完成 | 仓库累计 22 次提交，已满足数量要求 |
 | 仓库有 `v0.1` 标签 | 已完成 | 已打 `v0.1` 并 push 到 GitHub |
 
 ## 踩坑记录
