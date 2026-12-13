@@ -1,6 +1,6 @@
 # todo — 命令行任务管理器
 
-一个用 Python 标准库实现的极简 todo 工具，支持添加、查看、完成和删除任务，并通过 JSON 文件持久化保存数据。项目同时演示了类型注解、自定义异常、日志配置和 `argparse` 子命令的使用。
+一个用 Python 标准库实现的极简 todo 工具，支持添加、查看、完成和删除任务，并通过 JSON 文件持久化保存数据。项目同时演示了类型注解、自定义异常、日志配置、`argparse` 子命令，以及装饰器 / 生成器 / 上下文管理器 / 正则等高阶语法实践。
 
 ## 功能说明
 
@@ -18,6 +18,7 @@
   - 空标题会抛出 `ValueError`
   - 两类错误都会被统一捕获并输出友好提示，不会出现 Traceback
 - **类型注解**：`todo/` 下所有公开函数都有参数与返回值类型注解
+- **高阶语法实践**：`@timer` 装饰器把函数耗时写入 DEBUG 日志；自定义 `FileLogContext` 把每次命令的 `SUCCESS` / `FAILED` 追加到 `logs/operations.log`；生成器 `iter_tasks()` 惰性遍历任务；`re.sub` 归一化标题中的连续空白
 
 ## 目录结构
 
@@ -29,9 +30,11 @@ week2-todo/
 ├── data/
 │   └── tasks.json        # 任务数据文件
 ├── logs/
-│   └── app.log           # 运行日志
+│   ├── app.log           # DEBUG 运行日志（被忽略）
+│   └── operations.log    # 命令操作日志（被忽略）
 └── todo/
     ├── __init__.py
+    ├── advanced.py       # 装饰器 / 上下文管理器 / 生成器 / 正则
     ├── errors.py         # 自定义异常
     ├── logger.py         # 日志配置
     ├── models.py         # Task 数据模型
@@ -151,6 +154,7 @@ python main.py delete 2
 
 - 控制台：`INFO` 及以上
 - 文件 `logs/app.log`：`DEBUG` 及以上
+- 文件 `logs/operations.log`：每次命令的 `SUCCESS` / `FAILED` 记录，由自定义上下文管理器追加写入
 - 格式示例：
 
 ```text
@@ -158,10 +162,16 @@ python main.py delete 2
 2026-12-11 11:30:00,456 [DEBUG] storage: load_tasks 读取到 1 条任务
 ```
 
-如果想确认 DEBUG 日志是否写入，可以执行任意命令后打开 `logs/app.log` 查看。
+操作日志示例：
+
+```text
+2026-12-13T10:40:00 | add | SUCCESS
+```
+
+如果想确认 DEBUG 日志是否写入，可以执行任意命令后打开 `logs/app.log` 查看；操作记录则写入 `logs/operations.log`。
 
 ## 注意事项
 
 - 必须在 `week2-todo/` 目录下运行 `python main.py`，否则相对路径 `data/tasks.json` 和 `logs/app.log` 会指向错误位置。
 - `.venv/` 已在 `.gitignore` 中忽略，不会被提交。
-- `data/` 会随代码一起提交；`logs/app.log` 已被根目录 `.gitignore` 中的 `*.log` 忽略，不会提交。
+- `data/` 会随代码一起提交；`logs/app.log` 和 `logs/operations.log` 已被根目录 `.gitignore` 中的 `*.log` 忽略，不会提交。

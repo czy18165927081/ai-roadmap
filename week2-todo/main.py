@@ -1,14 +1,17 @@
 import argparse
 from typing import List, Optional
 
+from todo.advanced import FileLogContext, iter_tasks, normalize_title, timer
 from todo.errors import TaskNotFoundError, TodoError
 from todo.logger import logger
 from todo.models import Task
 from todo.storage import load_tasks, save_tasks
 
 
+@timer
 def add_task(title: str) -> Task:
-    if not title or not title.strip():
+    title = normalize_title(title)
+    if not title:
         raise ValueError("标题不能为空")
 
     tasks = load_tasks()
@@ -20,6 +23,7 @@ def add_task(title: str) -> Task:
     return task
 
 
+@timer
 def complete_task(task_id: int) -> Task:
     tasks = load_tasks()
 
@@ -37,6 +41,7 @@ def filter_undone_tasks(tasks: List[Task]) -> List[Task]:
     return [task for task in tasks if not task.done]
 
 
+@timer
 def list_tasks() -> List[Task]:
     tasks = load_tasks()
     undone_tasks = filter_undone_tasks(tasks)
@@ -44,14 +49,15 @@ def list_tasks() -> List[Task]:
     if not undone_tasks:
         logger.info("当前没有未完成任务")
     else:
-        for task in undone_tasks:
-            logger.info(f"[{task.id}] [ ] {task.title}")
+        for task in iter_tasks(undone_tasks):
+            logger.info("[%s] [ ] %s", task.id, task.title)
 
-    logger.debug(f"列出未完成任务：{len(undone_tasks)}/{len(tasks)}")
+    logger.debug("列出未完成任务：%s/%s", len(undone_tasks), len(tasks))
     save_tasks(tasks)
     return tasks
 
 
+@timer
 def delete_task(task_id: int) -> None:
     tasks = load_tasks()
 
@@ -86,28 +92,29 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    logger.debug(f"收到命令：{args}")
+    logger.debug("收到命令：%s", args)
 
     try:
-        if args.command == "add":
-            task = add_task(args.title)
-            logger.info(f"添加成功：[{task.id}] {task.title}")
+        with FileLogContext(args.command):
+            if args.command == "add":
+                task = add_task(args.title)
+                logger.info("添加成功：[%s] %s", task.id, task.title)
 
-        elif args.command == "list":
-            list_tasks()
+            elif args.command == "list":
+                list_tasks()
 
-        elif args.command == "done":
-            task = complete_task(args.task_id)
-            logger.info(f"已完成：[{task.id}] {task.title}")
+            elif args.command == "done":
+                task = complete_task(args.task_id)
+                logger.info("已完成：[%s] %s", task.id, task.title)
 
-        elif args.command == "delete":
-            delete_task(args.task_id)
-            logger.info(f"删除成功：id={args.task_id}")
+            elif args.command == "delete":
+                delete_task(args.task_id)
+                logger.info("删除成功：id=%s", args.task_id)
 
     except TodoError as e:
-        logger.error(f"操作失败：{e}")
+        logger.error("操作失败：%s", e)
     except ValueError as e:
-        logger.error(f"输入错误：{e}")
+        logger.error("输入错误：%s", e)
 
 
 if __name__ == "__main__":
