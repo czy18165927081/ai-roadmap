@@ -1,0 +1,20 @@
+linux vim practice
+today i learn vim editor
+vim has three modes
+normal mode insert mode command mode
+press i to enter insert mode
+press esc back to normal mode
+press colon to enter command mode
+dd deletes the current line
+yy copies the current line
+p pastes the text below
+u undo last change
+ctrl r redo the change
+gg jumps to first line
+G jumps to last line
+search with slash keyword
+press n to find next match
+replace all with percent s command
+set nu shows line numbers
+wq saves and quits vim
+practice makes vim perfect
