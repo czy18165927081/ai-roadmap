@@ -1,7 +1,7 @@
 # 定时任务与软件包管理（W4 D2）
 
 > 日期：2026-12-17 ｜ 环境：Ubuntu 24.04.5 LTS 虚拟机（`czy-VirtualBox`），用户 `czy`，家目录 `/home/czy` ｜ 参考：尚硅谷 Linux P62–P64（crontab / RPM / YUM）+ 当日知识点讲解
-> 第 1–5 步由用户本人在 Ubuntu 虚拟机完成；第 6–7 步（整理笔记与提交）由 AI 代做。本笔记所有命令输出均为 2026-12-17 22:03 经 SSH 从该虚拟机采集的真实回显。
+> 第 1–5 步由用户本人在 Ubuntu 虚拟机完成；第 6–7 步（整理笔记与提交）及 `date` 笔误的修正复验由 AI 代做。本笔记首次回显于 2026-12-17 22:03 采集，修正复验回显于 22:08–22:09 采集，均为 SSH 真机输出。
 
 ## 一、crontab 基础
 
@@ -66,23 +66,30 @@ crontab 里要加的行（绝对路径，账号与家目录由 `whoami`、`echo 
 * * * * * /home/czy/cron.sh
 ```
 
-### 真机实际落盘的脚本（含笔误，如实记录）
+### 真机脚本：首次落盘有笔误，修正后已正确
 
-`cat ~/cron.sh` 实际输出：
+首次采集（22:03）`cat ~/cron.sh` 实际输出：
 
 ```bash
 #!/bin/bash
 echo "$(data) cron ran" >> "$HOME/cron-test.log"
 ```
 
-权限与时间（`ls -l ~/cron.sh` / `stat`）：
+首次权限与时间（`ls -l ~/cron.sh` / `stat`）：
 
 ```
 -rwxrwxr-x 1 czy czy 61 12月 17 21:45 /home/czy/cron.sh
 /home/czy/cron.sh | size=61 | mtime=2026-12-17 21:45:04.869400391 +0800
 ```
 
-`x` 权限已正确加上；**但 `$(date)` 被误写成了 `$(data)`**，`date` 少了末尾的 `e`。下面第三节记录它的实际后果。
+`x` 权限已正确加上；**但 `$(date)` 被误写成了 `$(data)`**，`date` 少了末尾的 `e`。保留原脚本备份 `~/cron.sh.before-fix` 后已修正（mtime 22:07:33）：
+
+```bash
+#!/bin/bash
+echo "$(date) cron ran" >> "$HOME/cron-test.log"
+```
+
+修正命令 `sed -i 's/$(data)/$(date)/' ~/cron.sh`，随后 `bash -n ~/cron.sh` 通过（syntax OK），`ls -l` 仍为 `-rwxrwxr-x`。下面第三节分别记录笔误期和修正后的真实运行结果。
 
 crontab 任务已由用户按 `* * * * * /home/czy/cron.sh` 添加并真实触发，验证日志后已用 `crontab -r` 清空。采集时：
 
@@ -92,9 +99,11 @@ no crontab for czy
 [exit=1]
 ```
 
-## 三、任务 3：等 2–3 分钟，日志确实有记录（但暴露了笔误）
+## 三、任务 3：日志记录与修正后复验
 
-`cat ~/cron-test.log` 实际输出（两行，行首各有一个空格，没有时间戳）：
+### 3.1 首次运行（笔误期，历史记录）
+
+`cat ~/cron-test.log` 当时的实际输出（两行，行首各有一个空格，没有时间戳）：
 
 ```
  cron ran
@@ -138,7 +147,61 @@ no crontab for czy
 2026-12-17T22:00:01.055307+08:00 czy-VirtualBox CRON[3347]: (CRON) info (No MTA installed, discarding output)
 ```
 
-> 两条 `(czy) CMD (/home/czy/cron.sh)` 分别落在 21:59:02 与 22:00:01，正是 cron 在每分钟触发 `cron.sh`；日志文件 mtime 也停在 22:00:01，与之吻合。
+> 两条 `(czy) CMD (/home/czy/cron.sh)` 分别落在 21:59:02 与 22:00:01，正是 cron 在每分钟触发 `cron.sh`；日志文件 mtime 也停在 22:00:01，与之吻合。注意这两次执行后 syslog 紧跟着 `No MTA installed, discarding output`，对应 `data` 命令报错走 stderr 被 cron 丢弃。
+
+### 3.2 修正后复验（最终有效证据）
+
+修正脚本后，把旧日志归档为 `~/cron-test.log.before-fix`（保留 20 字节的原始记录），重新安装定时任务并等待触发。由于当时 crontab 为空，用管道方式安装等价于 `crontab -e` 写入：
+
+```bash
+printf '* * * * * /home/czy/cron.sh\n' | crontab -
+crontab -l
+```
+
+`crontab -l` 确认：
+
+```
+* * * * * /home/czy/cron.sh
+```
+
+等待约 2 分钟，新的 `~/cron-test.log`（`cat`）实际输出：
+
+```
+2026年 12月 17日 星期四 22:08:01 CST cron ran
+2026年 12月 17日 星期四 22:09:01 CST cron ran
+```
+
+`wc -l ~/cron-test.log`：
+
+```
+2 /home/czy/cron-test.log
+```
+
+`stat`：
+
+```
+/home/czy/cron-test.log | size=104 | mtime=2026-12-17 22:09:01.343401078 +0800
+```
+
+修正后的 syslog 记录（`grep -a 'CRON' /var/log/syslog | tail -n 12` 末尾节选）：
+
+```
+2026-12-17T22:08:01.177277+08:00 czy-VirtualBox CRON[4225]: (czy) CMD (/home/czy/cron.sh)
+2026-12-17T22:09:01.294740+08:00 czy-VirtualBox CRON[4480]: (czy) CMD (/home/czy/cron.sh)
+```
+
+> 两次触发都在整分 01 秒左右，且这次后面**不再出现** `No MTA installed` 报错；两行日志都以 `date` 的中文 locale 格式带上了完整日期、星期、时间、时区。本机 `date` 输出为中文格式（`2026年 12月 17日 星期四 22:08:01 CST`），比英文格式示例更符合本机实际情况。
+
+验证完立即清理并确认：
+
+```
+$ crontab -r
+$ crontab -l
+no crontab for czy
+[exit=1]
+```
+
+备份留存：`~/cron.sh.before-fix`（61 字节，原脚本）与 `~/cron-test.log.before-fix`（20 字节，首次 2 行无时间戳日志）。
 
 ## 四、踩坑记录：`date` 写成 `data`
 
@@ -148,17 +211,19 @@ no crontab for czy
   1. 命令替换写对：是 `$(date)`，不是 `$(data)`；日志没时间戳先怀疑内层命令没执行成功。
   2. cron 把脚本的 stderr 当成"要邮寄的输出"，未重定向时会被丢弃；排查要看 `/var/log/syslog` 的 `CRON` 记录，或手动 `bash -x ~/cron.sh` 试跑。
   3. 这次做对的部分：脚本有 `x` 权限、crontab 用绝对路径 `/home/czy/cron.sh`、`>>` 追加拿到了两行、等 1–2 分钟验证、最后 `crontab -r` 清干净。
-- **修正与复验步骤**（尚未执行，待用户确认后操作）：
+- **修正与复验（已于 2026-12-17 22:07–22:09 执行，证据见 3.2）**：
 
 ```bash
-sed -i 's/$(data)/$(date)/' ~/cron.sh
-bash -n ~/cron.sh && cat ~/cron.sh
-crontab -e      # 重新加一行：* * * * * /home/czy/cron.sh
-crontab -l      # 确认任务存在
-sleep 125
-cat ~/cron-test.log   # 新追加的行应带时间戳，形如：Thu Dec 17 22:xx:xx CST 2026 cron ran
-crontab -r      # 验证完清理
-crontab -l      # no crontab for czy
+sed -i 's/$(data)/$(date)/' ~/cron.sh   # 修正命令名
+bash -n ~/cron.sh && cat ~/cron.sh      # 语法检查 + 确认内容
+mv ~/cron-test.log ~/cron-test.log.before-fix   # 归档带笔误的旧日志，便于积累干净证据
+printf '* * * * * /home/czy/cron.sh\n' | crontab -   # 非交互写入定时任务
+crontab -l                              # 确认任务存在
+# 等约 2 分钟，日志出现 2 行带时间戳记录（也可手动轮询 wc -l 直到 >=2）
+cat ~/cron-test.log
+wc -l ~/cron-test.log
+crontab -r                              # 验证完清理
+crontab -l                              # no crontab for czy
 ```
 
 ## 五、任务 6：apt 包管理（Ubuntu）与 yum（CentOS 视频）对照
@@ -283,10 +348,10 @@ Installed-Size: 111 kB
 - `which python3`：沿当前 `PATH` 找**第一个**可执行文件，回答"我敲 python3 时实际执行的是谁"。bash 里也可用 `type -a python3` / `command -v python3`。
 - `whereis vim`：在固定的标准目录（二进制目录、配置目录、man 手册目录、源码目录）里找该程序相关文件，不依赖当前 `PATH`；所以它同时列出了 `/usr/bin/vim`、`/etc/vim`、`/usr/share/vim` 和 man 手册 `/usr/share/man/man1/vim.1.gz`。
 
-## 七、验收对照（待用户本人确认）
+## 七、验收对照（2026-12-17 用户授权修正复验并要求更新进度）
 
 | 验收项 | 证据 / 状态 |
 |---|---|
-| ① cron 任务真实跑起来过（日志有记录） | syslog 证明 21:59:02、22:00:01 以 czy 身份执行了 `/home/czy/cron.sh`；`~/cron-test.log` 有 2 行记录。**但脚本把 `date` 误写成 `data`，两行均无时间戳** → 属"跑起来了但有瑕疵"，按第四节修正并用 `$(date)` 重跑后才算完整达标；待用户确认是否修正 |
-| ② 5 个表达式全部解释正确 | 见第一节表格：`0 2 * * *` 每天 02:00；`30 9 * * 1-5` 工作日 09:30；`0 0 1 * *` 每月 1 日 00:00；`*/15 * * * *` 每 15 分钟；`0 18 * * 5` 每周五 18:00。待用户自检确认 |
-| ③ 能说出 apt 与 yum 的对应关系 | 见第五节：yum↔apt、rpm↔dpkg、`.rpm`↔`.deb`；`yum install/remove/search` ↔ `apt install/remove/search`；`update` 刷新索引、`upgrade` 升级。待用户自检确认 |
+| ① cron 任务真实跑起来过（日志有记录） | ✅ 已达成：修正后 cron 于 22:08:01、22:09:01 以 `czy` 身份执行 `/home/czy/cron.sh`（syslog 有 CMD 记录、无 MTA 报错）；`~/cron-test.log` 有 2 行带时间戳记录 `2026年 12月 17日 星期四 22:08:01 CST cron ran` 与 `22:09:01`；crontab 已清空（`no crontab for czy`）。首次 `date`→`data` 笔误及修正过程见第三、四节 |
+| ② 5 个表达式全部解释正确 | ✅ 见第一节表格：`0 2 * * *` 每天 02:00；`30 9 * * 1-5` 工作日 09:30；`0 0 1 * *` 每月 1 日 00:00；`*/15 * * * *` 每 15 分钟；`0 18 * * 5` 每周五 18:00（已随课程笔记提交） |
+| ③ 能说出 apt 与 yum 的对应关系 | ✅ 见第五节：yum↔apt、rpm↔dpkg、`.rpm`↔`.deb`；`yum install/remove/search` ↔ `apt install/remove/search`；`update` 刷新索引、`upgrade` 升级（已随课程笔记提交） |
