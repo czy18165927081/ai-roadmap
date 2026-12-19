@@ -1,0 +1,19 @@
+[INFO]  开始检查常用工具...
+[INFO]  git 已安装，跳过
+[INFO]  curl 已安装，跳过
+[INFO]  vim 已安装，跳过
+[INFO]  tree 已安装，跳过
+[INFO]  htop 已安装，跳过
+[INFO]  所有工具均已就绪，无需安装
+[INFO]  工作目录就绪: /home/czy/work
+[INFO]  git 签名已配置: czy <czy@example.com>
+[INFO]  ==== 环境信息 ====
+OS:      Linux
+Kernel:  7.0.0-44-generic
+Host:    czy-VirtualBox
+Python:  Python 3.12.3
+Git:     git version 2.43.0
+User:    czy
+Home:    /home/czy
+Workdir: /home/czy/work
+[INFO]  ==== 环境初始化完成 ====
