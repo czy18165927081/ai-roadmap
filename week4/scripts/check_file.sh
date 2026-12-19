@@ -1,6 +1,5 @@
 #!/bin/bash
-# 用法: ./check_file.sh <路径>
-# 判断传入路径是普通文件、目录还是不存在（用 -f / -d / -e）
+# 用途：判断路径是普通文件、目录还是不存在 ｜ 用法：./check_file.sh <路径>
 path="$1"
 
 if [ -z "$path" ]; then

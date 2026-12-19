@@ -1,5 +1,5 @@
 #!/bin/bash
-# 用法: ./loop.sh  for 打印 1-10，while 累加 1-100
+# 用途：for 打印 1-10，while 累加 1-100 ｜ 用法：./loop.sh
 
 echo "=== for 循环打印 1 到 10 ==="
 for i in 1 2 3 4 5 6 7 8 9 10; do
